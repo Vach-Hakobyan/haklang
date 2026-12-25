@@ -1,0 +1,7 @@
+# Compiled files
+*.o
+haklang
+tests/runtime_environment
+
+# Build artifacts
+*.out
