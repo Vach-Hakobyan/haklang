@@ -8,6 +8,7 @@ HakLang is an interpreted programming language implemented in C11. Its current e
 make
 ./haklang examples/hello.hk
 ./haklang examples/realistic.hk
+./haklang examples/showcase.hk   # run the interactive language showcase
 ./haklang          # start REPL
 make test
 make sanitize      # optional ASan/UBSan build and test

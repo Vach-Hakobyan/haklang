@@ -1,0 +1,167 @@
+// HakLang showcase: one file, a guided tour of the implemented language.
+
+// 1. Values, variables, constants, output, and operators
+show "=== HakLang language showcase ==="
+
+make language = "HakLang"
+fixed release = 1.0
+make visitors = 12
+make is_ready = true
+make not_set = null
+
+show "Language: " + language
+show "Release: " + release
+show "Ready: " + is_ready
+show "Unset value: " + not_set
+
+make arithmetic = 8 + 4 * 2
+make remainder = 17 % 5
+show "8 + 4 * 2 = " + arithmetic
+show "17 modulo 5 = " + remainder
+show "Comparisons: " + (arithmetic >= 16)
+show "Logic: " + (is_ready && visitors > 0)
+show "Negation: " + !false
+
+// Assignments can update a variable directly or use a compound operator.
+visitors += 3
+visitors -= 1
+visitors *= 2
+visitors /= 2
+show "Visitors after compound assignments: " + visitors
+visitors++
+visitors--
+show "After increment and decrement: " + visitors
+
+// 2. Conditions choose only the first matching branch.
+check (visitors > 20) {
+    show "Many visitors"
+} otherwise check (visitors >= 10) {
+    show "A welcoming group"
+} otherwise {
+    show "A small group"
+}
+
+check (is_ready && remainder == 2) {
+    show "The demo is ready and the remainder is two"
+} otherwise {
+    show "This branch is not expected"
+}
+
+// 3. Loops, continue, break, and nested loops
+show "Loop values (skip 2, stop before 5):"
+loop (step = 0; step < 6; step++) {
+    check (step == 2) {
+        continue
+    }
+    check (step == 5) {
+        break
+    }
+    show step
+}
+
+show "Nested loop coordinates:"
+loop (row = 0; row < 2; row++) {
+    loop (column = 0; column < 2; column++) {
+        show "(" + row + ", " + column + ")"
+    }
+}
+
+make countdown = 3
+show "While countdown:"
+while (countdown > 0) {
+    show countdown
+    countdown--
+}
+
+// 4. Functions, return values, and recursion
+create welcome(person) {
+    give "Welcome, " + person
+}
+
+create factorial(number) {
+    check (number <= 1) {
+        give 1
+    }
+    give number * factorial(number - 1)
+}
+
+create classify(number) {
+    check (number > 0) {
+        give "positive"
+    } otherwise check (number < 0) {
+        give "negative"
+    } otherwise {
+        give "zero"
+    }
+}
+
+show welcome("HakLang learner")
+show "5! = " + factorial(5)
+show "Classification: " + classify(-3)
+
+// 5. Arrays: nested values, indexing, mutation, length, push, and pop
+make matrix = [[1, 2], [3, 4]]
+show "Matrix element: " + matrix[1][0]
+matrix[1] = [30, 4]
+show "Updated matrix element: " + matrix[1][0]
+
+make samples = ["first", 22, true, null]
+show "Array length: " + samples.length
+samples.push("last")
+show "Pushed value: " + samples[4]
+show "Popped value: " + samples.pop()
+show "Length after pop: " + samples.length
+
+// Arrays and objects can contain one another.
+make people = [{name: "Ani", scores: [90, 95]}, {name: "Aram", scores: [84, 88]}]
+show "First learner: " + people[0].name
+show "Second score: " + people[1].scores[1]
+
+// 6. Objects: nested properties, reads, and assignments
+make profile = {
+    name: "Mariam",
+    active: true,
+    details: {
+        city: "Yerevan",
+        visits: 2
+    }
+}
+
+show "Profile: " + profile.name
+show "City: " + profile.details.city
+profile.details.city = "Gyumri"
+profile.details.visits = profile.details.visits + 1
+profile.role = "guide"
+show "Updated city: " + profile.details.city
+show "Visits: " + profile.details.visits
+show "New property: " + profile.role
+
+// 7. String properties and ASCII case conversion
+make phrase = "HakLang makes programs readable"
+show "Text: " + phrase
+show "Byte length: " + phrase.length
+show "Uppercase: " + phrase.upper()
+show "Lowercase: " + phrase.lower()
+show "Original is unchanged: " + phrase
+
+// 8. Standard Library: numeric, type, conversion, and string helpers
+show "abs(-9): " + abs(-9)
+show "round(3.6): " + round(3.6)
+show "floor(3.8): " + floor(3.8)
+show "ceil(3.2): " + ceil(3.2)
+show "sqrt(81): " + sqrt(81)
+show "min(4, 7): " + min(4, 7)
+show "max(4, 7): " + max(4, 7)
+show "pow(2, 5): " + pow(2, 5)
+show "type(profile): " + type(profile)
+show "to_number('42'): " + to_number("42")
+show "to_string(true): " + to_string(true)
+show "contains(phrase, 'readable'): " + contains(phrase, "readable")
+show "substring(phrase, 0, 7): " + substring(phrase, 0, 7)
+
+// 9. Input: enter a name and a favorite topic to personalize the ending.
+show "=== Your turn ==="
+make visitor_name = ask("Your name: ")
+make favorite_topic = ask("Favorite HakLang feature: ")
+show "Thanks, " + visitor_name + ". You picked " + favorite_topic + "."
+show "Goodbye from " + language + "!"
