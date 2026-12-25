@@ -1,0 +1,26 @@
+make empty = []
+show empty.length
+make numbers = [10, 20, 30]
+show numbers[0]
+show numbers[1]
+show numbers[2]
+numbers[1] = 99
+show numbers[1]
+show numbers.length
+numbers.push(40)
+show numbers.length
+show numbers.pop()
+show numbers.length
+make words = ["one", "two"]
+show words[0]
+make mixed = [10, "hello", true, null, [7]]
+show mixed[0]
+show mixed[1]
+show mixed[2]
+show mixed[3]
+show mixed[4][0]
+create update(values) {
+ values[0] = 55
+}
+update(numbers)
+show numbers[0]

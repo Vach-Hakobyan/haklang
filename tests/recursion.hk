@@ -1,0 +1,30 @@
+create factorial(n) {
+ check (n <= 1) { give 1 }
+ give n * factorial(n - 1)
+}
+create fibonacci(n) {
+ check (n <= 1) { give n }
+ give fibonacci(n - 1) + fibonacci(n - 2)
+}
+create sumDown(n) {
+ make local = n
+ check (n <= 0) { give local }
+ give local + sumDown(n - 1)
+}
+create wrappedFactorial(n) {
+ give factorial(n)
+}
+show factorial(5)
+show fibonacci(8)
+show sumDown(4)
+show wrappedFactorial(4)
+create isEven(n) {
+ check (n == 0) { give true }
+ give isOdd(n - 1)
+}
+create isOdd(n) {
+ check (n == 0) { give false }
+ give isEven(n - 1)
+}
+show isEven(8)
+show isOdd(7)

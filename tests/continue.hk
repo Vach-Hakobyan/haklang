@@ -1,0 +1,4 @@
+loop (i = 0; i < 5; i++) {
+ check (i == 2) { continue }
+ show i
+}

@@ -1,0 +1,6 @@
+make i = 0
+while (i < 5) {
+ i++
+ check (i == 3) { break }
+ show i
+}

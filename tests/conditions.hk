@@ -1,0 +1,12 @@
+make age = 22
+check (age >= 18) {
+ show "Adult"
+} otherwise check (age >= 13) {
+ show "Teenager"
+} otherwise {
+ show "Child"
+}
+check (false) { show "BAD" } otherwise { show "fallback" }
+check (!(age < 18) && age == 22) { show "logic" }
+check (age != 22 || age <= 22) { show "comparison" }
+check (true) { check (false) { show "BAD" } otherwise { show "nested" } }

@@ -1,0 +1,11 @@
+make x = 10
+x = 20
+x += 5
+x -= 2
+x *= 3
+x /= 2
+show x
+make i = 0
+i++
+i--
+show i

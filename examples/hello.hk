@@ -1,0 +1,6 @@
+// Phase 2 lexer sample
+make name = "Vach"
+show "Hello, ", name
+check (name != null) {
+    show true
+}

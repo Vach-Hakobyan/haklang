@@ -1,0 +1,17 @@
+loop (i = 0; i < 5; i++) { show i }
+make j = 0
+while (j < 3) { show j
+ j++
+}
+loop (a = 0; a < 3; a++) {
+ loop (b = 0; b < 3; b++) {
+  check (b == 1) { continue }
+  show a + b
+ }
+}
+make k = 0
+while (true) {
+ k++
+ check (k == 2) { break }
+}
+show k

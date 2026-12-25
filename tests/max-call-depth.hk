@@ -1,0 +1,4 @@
+create forever(n) {
+ give forever(n + 1)
+}
+forever(0)

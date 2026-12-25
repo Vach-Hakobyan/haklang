@@ -1,0 +1,16 @@
+make suffix = "!"
+make name = "outside"
+create greet(who) {
+ make local = "inside"
+ show "Hello, " + who + suffix
+}
+create add(a, b) {
+ show a + b
+}
+create relay(value) {
+ greet(value)
+}
+greet("Vach")
+add(10, 20)
+relay("nested")
+show name

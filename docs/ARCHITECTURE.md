@@ -1,0 +1,19 @@
+# Architecture
+
+HakLang currently follows this pipeline:
+
+`source file → Lexer → Parser → AST → Tree-Walking Interpreter → Runtime`
+
+- `src/lexer/`: scans source into tokens with lexemes and starting line/column locations. Keyword recognition is here.
+- `src/parser/`: consumes lexer tokens and constructs expression and statement nodes. It reports syntax errors with file, line, and column.
+- `src/ast/`: declares expression/statement node structures, including array literals, index/property/method expressions and index assignment, and recursively frees their owned child nodes and strings.
+- `src/interpreter/`: evaluates expressions and walks statement nodes, including array construction, indexing, mutation and methods. It implements declarations, output, conditions, assignments, loop control, function declarations and calls. Calls create a temporary child `Environment`, bind arguments to parameter names, execute the function AST body, then free the child environment and restore the caller environment. `give` stores an evaluated return value and sets interpreter return state; statement traversal and loops stop while that state is active. A function call captures that value (or returns `null` when no `give` ran), then restores the caller's return state. `give` outside a function is an error. Function values point to their declaration AST, whose lifetime is the full program execution. The interpreter permits recursive and mutually recursive calls, bounded by `HAKLANG_MAX_CALL_DEPTH` (default 128; override at compile time). Each invocation keeps its own child environment and return state; the call-depth check prevents unbounded C stack growth.
+- `src/runtime/`: `Value` represents null, number, boolean, string, function and array values. Arrays are heap allocations with a reference count and dynamically resized owned element storage. Copying an array `Value` retains the array; freeing a value releases it and recursively frees owned elements when the last reference is released. `array_get` returns a retained copy, while `array_pop` transfers ownership of the removed element to its caller. Push and set copy values into the array. Mutations reject adding an array that already contains the destination, preventing reference cycles and avoiding a garbage collector. Allocation failures are reported by array operations. `Environment` stores named bindings and constant flags.
+- `src/main.c`: reads one source file, builds a parser/AST, executes it, and frees the AST, runtime environment and source buffer.
+- `src/utils/`: shared error helper; current parser/interpreter diagnostics also have local reporting paths.
+
+## Current environment behavior
+
+`Environment` is a fixed-capacity array of up to 512 bindings and an optional non-owning parent pointer. Lookup searches the current environment first, then each parent. Declaration checks only the current environment, so a child may shadow a parent without changing it. Assignment resolves the nearest existing binding; it does not create a missing name and rejects immutable bindings. The interpreter still creates only one global environment, so block scope is not yet enabled. `loop` initializer bindings are declared once, and an existing mutable binding with the same name is reset when that loop is entered again. Parent environments are owned by their callers and are not freed by a child environment.
+
+AST nodes own copied identifier/string text and child nodes. `stmt_free` and `expr_free` recursively release those allocations after execution. Runtime strings are copied when entering environments and freed with them. Array values are retained when copied into bindings or function parameters, so arrays remain valid across function calls and aliases share mutation. Function values hold non-owning AST pointers; the AST remains alive until interpretation has finished. Returned runtime values are passed to the caller with their ownership intact.

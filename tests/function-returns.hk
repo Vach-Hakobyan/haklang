@@ -1,0 +1,36 @@
+create sum(a, b) {
+ give a + b
+ show "after return"
+}
+create getNumber() {
+ give 100
+}
+create getText() {
+ give "text"
+}
+create getFlag() {
+ give true
+}
+create noReturn() {
+ make local = 1
+}
+create checkNumber(n) {
+ check (n > 0) {
+  give "Positive"
+ }
+ give "Not positive"
+}
+create double(n) {
+ give n * 2
+}
+create doubleThenAdd(n) {
+ give double(n) + 1
+}
+make result = sum(10, 20)
+show result
+show getNumber()
+show getText()
+show getFlag()
+show noReturn()
+show checkNumber(5)
+show doubleThenAdd(4) + 10

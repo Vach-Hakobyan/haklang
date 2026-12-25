@@ -1,0 +1,2 @@
+loop (i = 5; i < 3; i++) { show i }
+show "done"

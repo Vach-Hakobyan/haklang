@@ -1,0 +1,6 @@
+loop (a = 0; a < 2; a++) {
+ loop (b = 0; b < 4; b++) {
+  check (b == 1) { break }
+  show a * 10 + b
+ }
+}
