@@ -76,6 +76,29 @@ true
 null
 9
 <object>'
+check tests/strings.hk '11
+HELLO WORLD
+hello world
+Hello World
+0
+
+Hello World'
+ask_output=$(printf 'Vach\n' | ./haklang tests/ask.hk)
+if [ "$ask_output" != 'Enter: Hello Vach' ]; then echo "ask prompt/output mismatch: $ask_output" >&2; exit 1; fi
+empty_output=$(printf '\n' | ./haklang tests/ask-length.hk)
+[ "$empty_output" = '0' ] || { echo "empty input mismatch: $empty_output" >&2; exit 1; }
+eof_output=$(./haklang tests/ask-length.hk </dev/null)
+[ "$eof_output" = '0' ] || { echo "EOF input mismatch: $eof_output" >&2; exit 1; }
+long_output=$(awk 'BEGIN { for(i=0;i<6000;i++) printf "x"; print "" }' | ./haklang tests/ask-length.hk)
+[ "$long_output" = '6000' ] || { echo "long input mismatch: $long_output" >&2; exit 1; }
+for program in tests/string-invalid-method.hk tests/string-invalid-type.hk; do
+ if ./haklang "$program" >tests/string.out 2>tests/string.err; then echo "$program unexpectedly succeeded" >&2; exit 1; fi
+done
+./haklang tests/string-invalid-method.hk >/dev/null 2>tests/string.err || true
+grep -q "unknown string method 'trim'" tests/string.err
+./haklang tests/string-invalid-type.hk >/dev/null 2>tests/string.err || true
+grep -q 'method receiver must be a string or array' tests/string.err
+rm -f tests/string.out tests/string.err
 check tests/objects-nested.hk 'Yerevan
 Gyumri
 3100

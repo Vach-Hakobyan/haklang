@@ -27,7 +27,7 @@ loop (i = 0; i < 3; i++) {
 }
 ```
 
-The current implementation also supports `fixed`, booleans, `null`, arithmetic and comparison/logical operators, `while`, assignment operators, `break`, and `continue`. See the [language spec](docs/LANGUAGE_SPEC.md) for the implemented subset and its limitations.
+The current implementation also supports `fixed`, booleans, `null`, arithmetic and comparison/logical operators, `while`, assignment operators, `break`, `continue`, arrays, objects, functions and recursion. `ask()` reads a line from stdin; strings provide `.length`, `.upper()` and `.lower()` (ASCII case conversion). See the [language spec](docs/LANGUAGE_SPEC.md) for the implemented subset and its limitations.
 
 ## Project notes
 

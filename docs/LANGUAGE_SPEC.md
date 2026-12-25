@@ -65,6 +65,19 @@ user.address.city = "Gyumri"
 show user.address.city
 ```
 
+### Input and string operations
+
+`ask()` reads one complete line from standard input and returns it as a string. An optional argument is printed as the prompt. Empty lines and EOF return an empty string. String `.length` reports the number of bytes; `.upper()` and `.lower()` return new strings using ASCII-only case conversion.
+
+```hk
+make name = ask("Name: ")
+show "Hello " + name
+make text = "Hello World"
+show text.length
+show text.upper()
+show text.lower()
+```
+
 ### Conditions
 
 ```hk
@@ -97,4 +110,4 @@ while (j < 3) {
 
 ## Not implemented
 
-Although the lexer recognizes some related keywords, executable support is not implemented for input (`ask`), object methods, classes, inheritance, delete, input (`ask`), or a REPL. These must not be assumed to work.
+Although the lexer recognizes some related keywords, executable support is not implemented for object methods, classes, inheritance, delete, or a REPL. These must not be assumed to work.

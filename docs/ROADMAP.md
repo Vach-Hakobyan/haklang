@@ -18,10 +18,11 @@
 - [x] Arrays, nested arrays, indexing, assignment, length, push and pop
 - [x] Runtime object value, storage, ownership and cycle prevention
 - [x] Object literals, property access and assignment, including nested properties
-- [ ] Input via `ask`
+- [x] Line input via `ask` and basic ASCII string length/case operations
 - [ ] Standard library
 - [ ] Interactive REPL
 
-## Next milestone: objects
+## Next milestones
 
-Implement object literals, property access and mutation while preserving Runtime ownership rules and the existing module boundaries.
+- [ ] Standard library additions beyond built-in input and string operations
+- [ ] Interactive REPL

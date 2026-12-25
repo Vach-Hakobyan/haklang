@@ -1,0 +1,9 @@
+make text = "Hello World"
+show text.length
+show text.upper()
+show text.lower()
+show text
+make empty = ""
+show empty.length
+show empty.upper()
+show "Hello " + "World"
