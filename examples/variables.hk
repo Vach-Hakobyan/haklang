@@ -1,0 +1,7 @@
+make age = 22
+fixed country = "Armenia"
+check (age >= 18) {
+ show country
+} otherwise {
+ show "minor"
+}

@@ -1,0 +1,4 @@
+make values = [2, 4]
+values.push(6)
+show values.length
+show values.pop()

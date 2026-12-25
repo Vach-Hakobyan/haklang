@@ -1,0 +1,3 @@
+show sqrt(81)
+show type(substring("HakLang", 0, 3))
+show contains("HakLang", "Lang")

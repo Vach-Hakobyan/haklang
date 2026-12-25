@@ -7,9 +7,14 @@ HakLang is an interpreted programming language implemented in C11. Its current e
 ```sh
 make
 ./haklang examples/hello.hk
+./haklang examples/realistic.hk
+./haklang          # start REPL
 make test
+make sanitize      # optional ASan/UBSan build and test
 make clean
 ```
+
+Source files use the `.hk` extension. The REPL preserves variables across commands, supports balanced multiline blocks, and provides `:help` and `:quit`. EOF exits safely.
 
 ## Working syntax
 
@@ -27,10 +32,11 @@ loop (i = 0; i < 3; i++) {
 }
 ```
 
-The current implementation also supports `fixed`, booleans, `null`, arithmetic and comparison/logical operators, `while`, assignment operators, `break`, `continue`, arrays, objects, functions and recursion. `ask()` reads a line from stdin; strings provide `.length`, `.upper()` and `.lower()` (ASCII case conversion). See the [language spec](docs/LANGUAGE_SPEC.md) for the implemented subset and its limitations.
+The implementation also supports `fixed`, booleans, `null`, arithmetic and comparison/logical operators, `while`, assignment operators, `break`, `continue`, arrays, objects, functions, recursion, and `ask()`. Standard functions include numeric helpers, type/conversion helpers, `contains`, and byte-based `substring`. Strings provide `.length`, `.upper()` and `.lower()` using ASCII case conversion. The spec documents exact behavior and limitations. See the [language spec](docs/LANGUAGE_SPEC.md) for the implemented subset and its limitations.
 
 ## Project notes
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
+- [Release audit and known limitations](docs/RELEASE_AUDIT.md)
 - [Contributor instructions](AGENTS.md)

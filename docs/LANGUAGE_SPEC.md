@@ -16,7 +16,7 @@ count++
 show "Hello " + name
 ```
 
-`show` accepts an expression; comma-separated operands are parsed as concatenation. Numeric arithmetic includes `+`, `-`, `*`, `/`, and `%` in the parser, though runtime behavior should be covered before relying on less-tested combinations. Comparisons (`==`, `!=`, `>`, `<`, `>=`, `<=`), logical `&&`, `||`, and unary `!` are parsed and evaluated.
+`show` accepts an expression; comma-separated operands are concatenated without an inserted separator. Numeric arithmetic supports `+`, `-`, `*`, `/`, and `%`; division and modulo by zero and non-finite numeric results are errors. Binary operators are left-associative. Multiplication/division/modulo bind more tightly than addition/subtraction, then comparisons, `&&`, and `||`. Logical operators short-circuit. Comparisons (`==`, `!=`, `>`, `<`, `>=`, `<=`), logical `&&`, `||`, and unary `!` are parsed and evaluated.
 
 ### Functions
 
@@ -78,6 +78,18 @@ show text.upper()
 show text.lower()
 ```
 
+### Standard library
+
+- Numeric: `abs(x)`, `round(x)` (half away from zero), `floor(x)`, `ceil(x)`, `sqrt(x)` (non-negative only), `min(a,b)`, `max(a,b)`, `pow(a,b)` (non-finite results error).
+- Type/conversion: `type(x)` returns `number`, `string`, `boolean`, `null`, `array`, `object` or `function`. `to_number(x)` accepts numbers, booleans (1/0), and fully numeric finite strings. `to_string(x)` uses HakLang value display strings.
+- Strings: `contains(text, search)` returns a boolean. `substring(text, start, length)` requires non-negative integer byte offsets fully within the string.
+
+Arguments and types are validated; numeric results outside finite double range are errors. Strings are byte-oriented; ASCII case conversion does not provide Unicode case mapping.
+
+### REPL
+
+Run `./haklang` with no file argument. Variables persist between commands. `:help` displays command help and `:quit` exits. Balanced multiline blocks are accumulated; arbitrary incomplete syntax beyond balanced delimiters is not auto-completed.
+
 ### Conditions
 
 ```hk
@@ -110,4 +122,4 @@ while (j < 3) {
 
 ## Not implemented
 
-Although the lexer recognizes some related keywords, executable support is not implemented for object methods, classes, inheritance, delete, or a REPL. These must not be assumed to work.
+Object methods, classes, inheritance, delete, modules, Unicode-aware string indexing/casing, and block scope are not implemented. The REPL uses a simple delimiter-balancing multiline collector.

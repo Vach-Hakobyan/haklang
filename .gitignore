@@ -5,3 +5,6 @@ tests/runtime_environment
 
 # Build artifacts
 *.out
+
+haklang-sanitize
+tests/*-sanitize

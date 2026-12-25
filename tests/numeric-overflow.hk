@@ -1,0 +1,5 @@
+make x = 1
+loop (i = 0; i < 400; i++) {
+ x *= 10
+}
+show x

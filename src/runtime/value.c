@@ -78,11 +78,13 @@ void value_free(Value value) {
 
 static int array_reserve(Array *array, size_t needed) {
     if (needed <= array->capacity) return 1;
+    if (needed > (size_t)-1 / sizeof *array->items) return 0;
     size_t capacity = array->capacity ? array->capacity : 4;
     while (capacity < needed) {
         if (capacity > (size_t)-1 / 2) return 0;
         capacity *= 2;
     }
+    if (capacity > (size_t)-1 / sizeof *array->items) return 0;
     Value *items = realloc(array->items, capacity * sizeof *items);
     if (!items) return 0;
     array->items = items;
@@ -91,7 +93,7 @@ static int array_reserve(Array *array, size_t needed) {
 }
 
 int array_push(Array *array, Value value) {
-    if (value.type == VALUE_ARRAY && value.array && array_reaches(value.array, array)) return 0;
+    if (!array || array->count == (size_t)-1 || reaches_array(value, array)) return 0;
     if (!array_reserve(array, array->count + 1)) return 0;
     Value owned = value_copy(value);
     if ((owned.type == VALUE_STRING && value.string && !owned.string) || (owned.type == VALUE_ARRAY && value.array && !owned.array) || (owned.type == VALUE_OBJECT && value.object && !owned.object)) return 0;
@@ -100,7 +102,7 @@ int array_push(Array *array, Value value) {
 }
 
 int array_set(Array *array, size_t index, Value value) {
-    if (index >= array->count || (value.type == VALUE_ARRAY && value.array && array_reaches(value.array, array))) return 0;
+    if (!array || index >= array->count || reaches_array(value, array)) return 0;
     Value owned = value_copy(value);
     if ((owned.type == VALUE_STRING && value.string && !owned.string) || (owned.type == VALUE_ARRAY && value.array && !owned.array) || (owned.type == VALUE_OBJECT && value.object && !owned.object)) return 0;
     value_free(array->items[index]);
@@ -109,13 +111,13 @@ int array_set(Array *array, size_t index, Value value) {
 }
 
 int array_get(const Array *array, size_t index, Value *out) {
-    if (index >= array->count) return 0;
+    if (!array || !out || index >= array->count) return 0;
     *out = value_copy(array->items[index]);
     return !(out->type == VALUE_STRING && array->items[index].string && !out->string);
 }
 
 int array_pop(Array *array, Value *out) {
-    if (!array->count) return 0;
+    if (!array || !out || !array->count) return 0;
     *out = array->items[--array->count];
     return 1;
 }

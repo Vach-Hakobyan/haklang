@@ -1,0 +1,6 @@
+create average(a, b, c) {
+ give (a + b + c) / 3
+}
+make scores = [80, 90, 100]
+make report = { student: "Ani", passed: true }
+show report.student + " average=" + average(scores[0], scores[1], scores[2])

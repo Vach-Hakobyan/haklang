@@ -14,15 +14,15 @@
 - [x] Function declarations, parameters, calls, nested calls and per-call environments
 - [x] Function return values via `give`
 - [x] Recursion with configurable call-depth limit
-- [ ] Broader lexical scope rules
 - [x] Arrays, nested arrays, indexing, assignment, length, push and pop
 - [x] Runtime object value, storage, ownership and cycle prevention
 - [x] Object literals, property access and assignment, including nested properties
 - [x] Line input via `ask` and basic ASCII string length/case operations
-- [ ] Standard library
-- [ ] Interactive REPL
+- [x] Standard library
+- [x] Interactive REPL
 
 ## Next milestones
 
-- [ ] Standard library additions beyond built-in input and string operations
-- [ ] Interactive REPL
+- [x] Numeric, conversion and string standard-library functions
+- [x] Persistent-state REPL with help, quit and balanced multiline blocks
+- [ ] Broader conformance, allocation-failure and portability coverage

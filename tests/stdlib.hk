@@ -1,0 +1,17 @@
+show abs(-3)
+show round(2.5)
+show floor(2.9)
+show ceil(2.1)
+show sqrt(9)
+show min(4, 7)
+show max(4, 7)
+show pow(2, 5)
+show type([1])
+show type({a: 1})
+show type(null)
+show to_number("42.5")
+show to_string(true)
+show contains("HakLang", "Lang")
+show substring("abcdef", 2, 3)
+show 10 % 3
+show 2 + 3 * 4

@@ -1,0 +1,4 @@
+make user = { name: "Vach", address: { city: "Yerevan" } }
+user.address.city = "Gyumri"
+show user.name
+show user.address.city

@@ -1,0 +1,10 @@
+show 10 % 3
+show 2 + 3 * 4
+show (2 + 3) * 4
+show 20 / 5 / 2
+show true || false && false
+show "a", "b", 3
+show false && missing()
+show ![]
+show true || (1 / 0 > 0)
+show false && (1 / 0 > 0)
