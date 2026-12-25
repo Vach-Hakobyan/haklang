@@ -13,12 +13,16 @@ haklang: $(OBJ)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJ) haklang tests/runtime_environment
+	rm -f $(OBJ) haklang tests/runtime_environment tests/runtime_objects
 
 tests/runtime_environment: tests/runtime_environment.c src/runtime/environment.c src/runtime/value.c
 	$(CC) $(CFLAGS) -o $@ tests/runtime_environment.c src/runtime/environment.c src/runtime/value.c
 
-test: haklang tests/runtime_environment
+tests/runtime_objects: tests/runtime_objects.c src/runtime/value.c
+	$(CC) $(CFLAGS) -o $@ tests/runtime_objects.c src/runtime/value.c
+
+test: haklang tests/runtime_environment tests/runtime_objects
 	./tests/runtime_environment
+	./tests/runtime_objects
 	./tests/run.sh
 

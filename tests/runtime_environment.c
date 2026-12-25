@@ -10,9 +10,9 @@ int main(void) {
     environment_init(&global, NULL);
     environment_init(&local, &global);
     environment_init(&nested, &local);
-    Value ten = {VALUE_NUMBER, 10, NULL, NULL, NULL};
-    Value twenty = {VALUE_NUMBER, 20, NULL, NULL, NULL};
-    Value thirty = {VALUE_NUMBER, 30, NULL, NULL, NULL};
+    Value ten = {VALUE_NUMBER, 10, NULL, NULL, NULL, NULL};
+    Value twenty = {VALUE_NUMBER, 20, NULL, NULL, NULL, NULL};
+    Value thirty = {VALUE_NUMBER, 30, NULL, NULL, NULL, NULL};
 
     CHECK(environment_declare(&global, "root", ten, 0), "declare global");
     CHECK(environment_declare(&local, "local", twenty, 0), "declare local");

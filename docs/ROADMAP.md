@@ -16,7 +16,8 @@
 - [x] Recursion with configurable call-depth limit
 - [ ] Broader lexical scope rules
 - [x] Arrays, nested arrays, indexing, assignment, length, push and pop
-- [ ] Objects and property access
+- [x] Runtime object value, storage, ownership and cycle prevention
+- [ ] Object literals, property access and assignment
 - [ ] Input via `ask`
 - [ ] Standard library
 - [ ] Interactive REPL
