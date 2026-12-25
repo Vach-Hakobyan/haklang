@@ -1,18 +1,40 @@
+#include "utils/alloc.h"
 #include "parser/parser.h"
 #include "interpreter/interpreter.h"
 #include <stdio.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
-static char *read_line(FILE *stream, size_t *length) {
-    size_t cap=128,n=0;char *line=malloc(cap);if(!line)return NULL;int ch;
+static char *read_line(FILE *stream, size_t *length, int *out_of_memory) {
+    size_t cap=128,n=0;char *line=hk_malloc(cap);if(!line){*out_of_memory=1;return NULL;}int ch;
     while((ch=fgetc(stream))!=EOF&&ch!='\n'){
-        if(n+1>=cap){if(cap>(size_t)-1/2){free(line);return NULL;}size_t next=cap*2;char*p=realloc(line,next);if(!p){free(line);return NULL;}line=p;cap=next;}
+        if(n+1>=cap){if(cap>(size_t)-1/2){free(line);*out_of_memory=1;return NULL;}size_t next=cap*2;char*p=hk_realloc(line,next);if(!p){free(line);*out_of_memory=1;return NULL;}line=p;cap=next;}
         line[n++]=(char)ch;
     }
     if(ch==EOF&&n==0){free(line);return NULL;}line[n]=0;*length=n;return line;
 }
-static int needs_more(const char*s){int par=0,br=0,cur=0,quote=0,escape=0;for(;*s;s++){char c=*s;if(quote){if(escape)escape=0;else if(c=='\\')escape=1;else if(c==quote)quote=0;continue;}if(c=='"'||c=='\''){quote=c;continue;}if(c=='(')par++;else if(c==')')par--;else if(c=='[')br++;else if(c==']')br--;else if(c=='{')cur++;else if(c=='}')cur--;}return quote||par>0||br>0||cur>0;}
+static int needs_more(const char *source) {
+    size_t parentheses = 0, brackets = 0, braces = 0;
+    int quote = 0, escape = 0;
+    for (; *source; ++source) {
+        char c = *source;
+        if (quote) {
+            if (escape) escape = 0;
+            else if (c == '\\') escape = 1;
+            else if (c == quote) quote = 0;
+            continue;
+        }
+        if (c == '"' || c == '\'') { quote = c; continue; }
+        if (c == '(') parentheses++;
+        else if (c == ')' && parentheses) parentheses--;
+        else if (c == '[') brackets++;
+        else if (c == ']' && brackets) brackets--;
+        else if (c == '{') braces++;
+        else if (c == '}' && braces) braces--;
+    }
+    return quote || parentheses || brackets || braces;
+}
 static int execute(Interpreter*i,const char*source,size_t n,const char*file){Parser p;parser_init(&p,source,n,file);Stmt*tree=parser_program(&p);int ok=!p.failed&&interpreter_run(i,tree);stmt_free(tree);return ok;}
 static int contains_function(Stmt *statement) {
     if (!statement) return 0;
@@ -50,7 +72,7 @@ static int process_repl_command(Interpreter *interpreter, const char *source,
             stmt_free(tree);
             return 0;
         }
-        Stmt **grown = realloc(*trees, capacity * sizeof **trees);
+        Stmt **grown = hk_realloc(*trees, capacity * sizeof **trees);
         if (!grown) {
             fputs("<repl>: out of memory retaining function AST\n", stderr);
             stmt_free(tree);
@@ -82,15 +104,22 @@ static int repl(void) {
     char *source = NULL;
     size_t length = 0, capacity = 0;
     int running = 1;
+    int status = 0;
     while (running) {
         fputs(source ? "... " : "> ", stdout);
         fflush(stdout);
         size_t line_length = 0;
-        char *line = read_line(stdin, &line_length);
+        int input_oom = 0;
+        char *line = read_line(stdin, &line_length, &input_oom);
         if (!line) {
-            if (source && length)
-                process_repl_command(&interpreter, source, length, &trees,
-                                     &tree_count, &tree_capacity);
+            if (input_oom) {
+                fputs("<repl>: out of memory reading input line\n", stderr);
+                status = 1;
+            } else if (source && length &&
+                       !process_repl_command(&interpreter, source, length, &trees,
+                                             &tree_count, &tree_capacity)) {
+                status = 1;
+            }
             break;
         }
         if (!source && (!strcmp(line, ":quit") || !strcmp(line, ":q"))) {
@@ -111,6 +140,7 @@ static int repl(void) {
             line_length > (size_t)-1 - length - 2) {
             fputs("<repl>: input is too large\n", stderr);
             free(line);
+            status = 1;
             running = 0;
             continue;
         }
@@ -124,10 +154,11 @@ static int repl(void) {
                 }
                 next *= 2;
             }
-            char *grown = realloc(source, next);
+            char *grown = hk_realloc(source, next);
             if (!grown) {
                 fputs("<repl>: out of memory reading command\n", stderr);
                 free(line);
+                status = 1;
                 running = 0;
                 continue;
             }
@@ -141,8 +172,14 @@ static int repl(void) {
         free(line);
 
         if (needs_more(source)) continue;
-        process_repl_command(&interpreter, source, length, &trees,
-                             &tree_count, &tree_capacity);
+        if (!process_repl_command(&interpreter, source, length, &trees,
+                                  &tree_count, &tree_capacity)) {
+            status = 1;
+            free(source);
+            source = NULL;
+            length = capacity = 0;
+            break;
+        }
         free(source);
         source = NULL;
         length = capacity = 0;
@@ -152,7 +189,32 @@ static int repl(void) {
     interpreter_free(&interpreter);
     for (size_t i = 0; i < tree_count; ++i) stmt_free(trees[i]);
     free(trees);
-    return 0;
+    return status;
 }
-static char *read_file(const char*path,size_t*length){FILE*f=fopen(path,"rb");if(!f){perror(path);return NULL;}if(fseek(f,0,SEEK_END)){fclose(f);return NULL;}long z=ftell(f);rewind(f);if(z<0){fclose(f);return NULL;}char*s=malloc((size_t)z+1);if(!s){fclose(f);return NULL;}*length=fread(s,1,(size_t)z,f);if(ferror(f)){free(s);fclose(f);return NULL;}fclose(f);s[*length]=0;return s;}
-int main(int argc,char**argv){if(argc==1)return repl();if(argc!=2){fprintf(stderr,"usage: %s [file.hk]\n",argv[0]);return 2;}size_t n;char*source=read_file(argv[1],&n);if(!source)return 1;Interpreter i;interpreter_init(&i,argv[1]);int ok=execute(&i,source,n,argv[1]);interpreter_free(&i);free(source);return ok?0:1;}
+static char *read_file(const char*path,size_t*length){FILE*f=fopen(path,"rb");if(!f){perror(path);return NULL;}if(fseek(f,0,SEEK_END)){fclose(f);return NULL;}long z=ftell(f);rewind(f);if(z<0||(uintmax_t)z>(uintmax_t)SIZE_MAX-1){fclose(f);return NULL;}char*s=hk_malloc((size_t)z+1);if(!s){fprintf(stderr,"%s: out of memory reading source file\n",path);fclose(f);return NULL;}*length=fread(s,1,(size_t)z,f);if(ferror(f)){free(s);fclose(f);return NULL;}fclose(f);s[*length]=0;return s;}
+int main(int argc, char **argv) {
+#ifdef HAKLANG_TEST_ALLOC
+    const char *fail_after = getenv("HAKLANG_TEST_ALLOC_AFTER");
+    if (fail_after) {
+        char *end = NULL;
+        unsigned long long value = strtoull(fail_after, &end, 10);
+        if (end != fail_after && *end == '\0' &&
+            (uintmax_t)value <= (uintmax_t)SIZE_MAX)
+            hk_alloc_test_fail_after((size_t)value);
+    }
+#endif
+    if (argc == 1) return repl();
+    if (argc != 2) {
+        fprintf(stderr, "usage: %s [file.hk]\n", argv[0]);
+        return 2;
+    }
+    size_t length;
+    char *source = read_file(argv[1], &length);
+    if (!source) return 1;
+    Interpreter interpreter;
+    interpreter_init(&interpreter, argv[1]);
+    int ok = execute(&interpreter, source, length, argv[1]);
+    interpreter_free(&interpreter);
+    free(source);
+    return ok ? 0 : 1;
+}

@@ -10,6 +10,7 @@ typedef struct { char *key; Value value; } ObjectEntry;
 struct Object { size_t references; size_t count; size_t capacity; ObjectEntry *entries; };
 void value_free(Value value);
 Value value_copy(Value value);
+int value_copy_succeeded(Value source, Value copy);
 char *value_string(Value value);
 int value_truthy(Value value);
 Array *array_create(void);

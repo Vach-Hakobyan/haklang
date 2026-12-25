@@ -8,6 +8,8 @@ This document describes behavior present in the current parser/interpreter and c
 
 Numeric literals, quoted string literals, `true`, `false`, and `null` can be used in expressions. Declare variables with `make`; declare constants with `fixed`. Assignments support `=`, `+=`, `-=`, `*=`, `/=`, and postfix `++` / `--` as statements.
 
+Each Runtime Environment can contain at most 512 bindings. A further declaration reports a source-located limit error. Function calls use child environments with the same capacity.
+
 ```hk
 make name = "Vach"
 make count = 10

@@ -4,6 +4,7 @@ show (2 + 3) * 4
 show 20 / 5 / 2
 show true || false && false
 show "a", "b", 3
+show "a" < "b"
 show false && missing()
 show ![]
 show true || (1 / 0 > 0)

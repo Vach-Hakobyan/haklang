@@ -16,6 +16,8 @@ make clean
 
 Source files use the `.hk` extension. The REPL preserves variables across commands, supports balanced multiline blocks, and provides `:help` and `:quit`. EOF exits safely.
 
+The tested build uses GCC 15.2.0 with `-std=c11 -Wall -Wextra -Wpedantic` on Linux x86_64 (WSL2). `make sanitize` runs AddressSanitizer and UndefinedBehaviorSanitizer suites, including test-only allocator failure injection. The failure controls are compiled only into dedicated test binaries; other compilers and operating systems have not been validated.
+
 ## Working syntax
 
 ```hk

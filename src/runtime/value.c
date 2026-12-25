@@ -1,11 +1,15 @@
+#include "../utils/alloc.h"
 #include "value.h"
 #include <stdio.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <string.h>
 
 static char *dup(const char *s) {
-    size_t n = strlen(s) + 1;
-    char *p = malloc(n);
+    size_t n = strlen(s);
+    if (n == (size_t)-1) return NULL;
+    n++;
+    char *p = hk_malloc(n);
     if (p) memcpy(p, s, n);
     return p;
 }
@@ -40,23 +44,44 @@ static int reaches_object(Value v, const Object *target) {
 }
 
 Array *array_create(void) {
-    Array *array = calloc(1, sizeof *array);
+    Array *array = hk_calloc(1, sizeof *array);
     if (array) array->references = 1;
     return array;
 }
 
 Value value_copy(Value value) {
     if (value.type == VALUE_STRING && value.string) {
-        size_t n = strlen(value.string) + 1;
-        char *copy = malloc(n);
+        size_t n = strlen(value.string);
+        if (n == (size_t)-1) {
+            value.string = NULL;
+            return value;
+        }
+        n++;
+        char *copy = hk_malloc(n);
         if (copy) memcpy(copy, value.string, n);
         value.string = copy;
     } else if (value.type == VALUE_ARRAY && value.array) {
+        if (value.array->references == SIZE_MAX) {
+            value.array = NULL;
+            return value;
+        }
         ++value.array->references;
     } else if (value.type == VALUE_OBJECT && value.object) {
+        if (value.object->references == SIZE_MAX) {
+            value.object = NULL;
+            return value;
+        }
         ++value.object->references;
     }
     return value;
+}
+
+int value_copy_succeeded(Value source, Value copy) {
+    if (source.type != copy.type) return 0;
+    if (source.type == VALUE_STRING && source.string && !copy.string) return 0;
+    if (source.type == VALUE_ARRAY && source.array && !copy.array) return 0;
+    if (source.type == VALUE_OBJECT && source.object && !copy.object) return 0;
+    return 1;
 }
 
 void value_free(Value value) {
@@ -85,7 +110,7 @@ static int array_reserve(Array *array, size_t needed) {
         capacity *= 2;
     }
     if (capacity > (size_t)-1 / sizeof *array->items) return 0;
-    Value *items = realloc(array->items, capacity * sizeof *items);
+    Value *items = hk_realloc(array->items, capacity * sizeof *items);
     if (!items) return 0;
     array->items = items;
     array->capacity = capacity;
@@ -96,7 +121,7 @@ int array_push(Array *array, Value value) {
     if (!array || array->count == (size_t)-1 || reaches_array(value, array)) return 0;
     if (!array_reserve(array, array->count + 1)) return 0;
     Value owned = value_copy(value);
-    if ((owned.type == VALUE_STRING && value.string && !owned.string) || (owned.type == VALUE_ARRAY && value.array && !owned.array) || (owned.type == VALUE_OBJECT && value.object && !owned.object)) return 0;
+    if (!value_copy_succeeded(value, owned)) return 0;
     array->items[array->count++] = owned;
     return 1;
 }
@@ -104,7 +129,7 @@ int array_push(Array *array, Value value) {
 int array_set(Array *array, size_t index, Value value) {
     if (!array || index >= array->count || reaches_array(value, array)) return 0;
     Value owned = value_copy(value);
-    if ((owned.type == VALUE_STRING && value.string && !owned.string) || (owned.type == VALUE_ARRAY && value.array && !owned.array) || (owned.type == VALUE_OBJECT && value.object && !owned.object)) return 0;
+    if (!value_copy_succeeded(value, owned)) return 0;
     value_free(array->items[index]);
     array->items[index] = owned;
     return 1;
@@ -113,7 +138,7 @@ int array_set(Array *array, size_t index, Value value) {
 int array_get(const Array *array, size_t index, Value *out) {
     if (!array || !out || index >= array->count) return 0;
     *out = value_copy(array->items[index]);
-    return !(out->type == VALUE_STRING && array->items[index].string && !out->string);
+    return value_copy_succeeded(array->items[index], *out);
 }
 
 int array_pop(Array *array, Value *out) {
@@ -142,7 +167,7 @@ int value_truthy(Value value) {
 }
 
 Object *object_create(void) {
-    Object *object=calloc(1,sizeof *object);
+    Object *object=hk_calloc(1,sizeof *object);
     if(object)object->references=1;
     return object;
 }
@@ -151,7 +176,7 @@ int object_get(const Object *object,const char *key,Value *out) {
     if(!object||!key||!out)return 0;
     for(size_t i=0;i<object->count;i++)if(strcmp(object->entries[i].key,key)==0){
         *out=value_copy(object->entries[i].value);
-        return !(out->type==VALUE_STRING&&object->entries[i].value.string&&!out->string);
+        return value_copy_succeeded(object->entries[i].value, *out);
     }
     return 0;
 }
@@ -163,10 +188,10 @@ int object_set(Object *object,const char *key,Value value) {
     size_t index=object->count;
     for(size_t i=0;i<object->count;i++)if(strcmp(object->entries[i].key,key)==0){index=i;break;}
     Value owned=value_copy(value);
-    if(owned.type==VALUE_STRING&&value.string&&!owned.string)return 0;
+    if(!value_copy_succeeded(value,owned))return 0;
     if(index<object->count){value_free(object->entries[index].value);object->entries[index].value=owned;return 1;}
-    size_t len=strlen(key)+1;char *keycopy=malloc(len);
+    size_t len=strlen(key);if(len==(size_t)-1){value_free(owned);return 0;}len++;char *keycopy=hk_malloc(len);
     if(!keycopy){value_free(owned);return 0;}memcpy(keycopy,key,len);
-    if(object->count==object->capacity){size_t cap=object->capacity?object->capacity*2:4;if(cap<object->capacity||cap>(size_t)-1/sizeof(ObjectEntry)){free(keycopy);value_free(owned);return 0;}ObjectEntry*entries=realloc(object->entries,cap*sizeof*entries);if(!entries){free(keycopy);value_free(owned);return 0;}object->entries=entries;object->capacity=cap;}
+    if(object->count==object->capacity){size_t cap=object->capacity?object->capacity*2:4;if(cap<object->capacity||cap>(size_t)-1/sizeof(ObjectEntry)){free(keycopy);value_free(owned);return 0;}ObjectEntry*entries=hk_realloc(object->entries,cap*sizeof*entries);if(!entries){free(keycopy);value_free(owned);return 0;}object->entries=entries;object->capacity=cap;}
     object->entries[object->count++]=(ObjectEntry){keycopy,owned};return 1;
 }

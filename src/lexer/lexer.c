@@ -1,5 +1,6 @@
 #include "lexer.h"
 #include <ctype.h>
+#include <limits.h>
 #include <string.h>
 
 static const char *const names[] = {
@@ -10,13 +11,22 @@ static const char *const names[] = {
 };
 
 void lexer_init(Lexer *l, const char *source, size_t length, const char *filename) {
-    *l = (Lexer){source, length, 0, 0, 1, 1, 1, 1, filename};
+    *l = (Lexer){source ? source : "", source ? length : 0,
+                 0, 0, 1, 1, 1, 1, filename};
 }
 
 static char peek(Lexer *l) { return l->current < l->length ? l->source[l->current] : '\0'; }
 static char advance(Lexer *l) {
     char c = peek(l);
-    if (c) { l->current++; if (c == '\n') { l->line++; l->column = 1; } else l->column++; }
+    if (c) {
+        l->current++;
+        if (c == '\n') {
+            if (l->line < INT_MAX) l->line++;
+            l->column = 1;
+        } else if (l->column < INT_MAX) {
+            l->column++;
+        }
+    }
     return c;
 }
 static int match(Lexer *l, char c) { if (peek(l) != c) return 0; advance(l); return 1; }
@@ -36,10 +46,10 @@ static TokenType keyword(const char *s, size_t n) {
 Token lexer_next(Lexer *l) {
     for (;;) {
         while (isspace((unsigned char)peek(l))) advance(l);
-        if (peek(l)=='/' && l->current+1<l->length && l->source[l->current+1]=='/') { while (peek(l) && peek(l)!='\n') advance(l); continue; }
-        if (peek(l)=='/' && l->current+1<l->length && l->source[l->current+1]=='*') {
+        if (peek(l)=='/' && l->length-l->current>1 && l->source[l->current+1]=='/') { while (peek(l) && peek(l)!='\n') advance(l); continue; }
+        if (peek(l)=='/' && l->length-l->current>1 && l->source[l->current+1]=='*') {
             advance(l); advance(l); int closed=0;
-            while (peek(l)) { if (peek(l)=='*' && l->current+1<l->length && l->source[l->current+1]=='/') { advance(l); advance(l); closed=1; break; } advance(l); }
+            while (peek(l)) { if (peek(l)=='*' && l->length-l->current>1 && l->source[l->current+1]=='/') { advance(l); advance(l); closed=1; break; } advance(l); }
             if (!closed) { l->start=l->current; l->start_line=l->line; l->start_column=l->column; return token(l,TOKEN_ERROR); }
             continue;
         }
@@ -48,8 +58,8 @@ Token lexer_next(Lexer *l) {
     l->start=l->current; l->start_line=l->line; l->start_column=l->column;
     char c=advance(l); if (!c) return token(l,TOKEN_EOF);
     if (isalpha((unsigned char)c)||c=='_') { while (isalnum((unsigned char)peek(l))||peek(l)=='_') advance(l); return token(l,keyword(l->source+l->start,l->current-l->start)); }
-    if (isdigit((unsigned char)c)) { while (isdigit((unsigned char)peek(l))) advance(l); if (peek(l)=='.' && l->current+1<l->length && isdigit((unsigned char)l->source[l->current+1])) { advance(l); while (isdigit((unsigned char)peek(l))) advance(l); } return token(l,TOKEN_NUMBER); }
-    if (c=='"' || c=='\'') { char quote=c; while (peek(l) && peek(l)!=quote) { if (peek(l)=='\\' && l->current+1<l->length) advance(l); advance(l); } if (!peek(l)) return token(l,TOKEN_ERROR); advance(l); return token(l,TOKEN_STRING); }
+    if (isdigit((unsigned char)c)) { while (isdigit((unsigned char)peek(l))) advance(l); if (peek(l)=='.' && l->length-l->current>1 && isdigit((unsigned char)l->source[l->current+1])) { advance(l); while (isdigit((unsigned char)peek(l))) advance(l); } return token(l,TOKEN_NUMBER); }
+    if (c=='"' || c=='\'') { char quote=c; while (peek(l) && peek(l)!=quote) { if (peek(l)=='\\' && l->length-l->current>1) advance(l); advance(l); } if (!peek(l)) return token(l,TOKEN_ERROR); advance(l); return token(l,TOKEN_STRING); }
     switch(c) {
         case '(': return token(l,TOKEN_LEFT_PAREN); case ')': return token(l,TOKEN_RIGHT_PAREN); case '{': return token(l,TOKEN_LEFT_BRACE); case '}': return token(l,TOKEN_RIGHT_BRACE);
         case '[': return token(l,TOKEN_LEFT_BRACKET); case ']': return token(l,TOKEN_RIGHT_BRACKET); case ',': return token(l,TOKEN_COMMA); case '.': return token(l,TOKEN_DOT); case ';': return token(l,TOKEN_SEMICOLON); case ':': return token(l,TOKEN_COLON);

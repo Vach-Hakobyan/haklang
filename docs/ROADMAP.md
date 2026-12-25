@@ -25,4 +25,5 @@
 
 - [x] Numeric, conversion and string standard-library functions
 - [x] Persistent-state REPL with help, quit and balanced multiline blocks
-- [ ] Broader conformance, allocation-failure and portability coverage
+- [x] Allocation-failure tests for representative Parser/AST, Runtime, Interpreter, file input and REPL paths
+- [ ] Broader conformance and cross-compiler/platform portability coverage

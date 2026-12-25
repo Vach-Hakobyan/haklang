@@ -6,6 +6,13 @@ check() { actual=$("$HAKLANG_BIN" "$1"); if [ "$actual" != "$2" ]; then printf '
 check tests/assign.hk '34.5
 0'
 check tests/constants.hk '42'
+awk 'BEGIN { for (i = 0; i <= 512; i++) printf "make binding%d = 1\n", i }' >tests/environment-limit-generated.hk
+if "$HAKLANG_BIN" tests/environment-limit-generated.hk >tests/environment-limit.out 2>tests/environment-limit.err; then
+  echo 'environment binding limit unexpectedly succeeded' >&2
+  exit 1
+fi
+grep -q 'tests/environment-limit-generated.hk:513:1: environment binding limit (512) exceeded' tests/environment-limit.err
+rm -f tests/environment-limit-generated.hk tests/environment-limit.out tests/environment-limit.err
 if "$HAKLANG_BIN" tests/fixed-assignment.hk >tests/invalid.out 2>tests/invalid.err; then echo 'fixed assignment unexpectedly succeeded' >&2; exit 1; fi
 grep -q 'cannot assign constant' tests/invalid.err
 if "$HAKLANG_BIN" tests/break-outside.hk >tests/invalid.out 2>tests/invalid.err; then echo 'break outside loop unexpectedly succeeded' >&2; exit 1; fi
@@ -14,7 +21,12 @@ if "$HAKLANG_BIN" tests/invalid-syntax.hk >tests/invalid.out 2>tests/invalid.err
 grep -q 'expected expression' tests/invalid.err
 if "$HAKLANG_BIN" tests/numeric-overflow.hk >tests/invalid.out 2>tests/invalid.err; then echo 'numeric overflow unexpectedly succeeded' >&2; exit 1; fi
 grep -q 'numeric result is outside the supported range' tests/invalid.err
-rm -f tests/invalid.out tests/invalid.err
+if "$HAKLANG_BIN" tests/string-arithmetic-invalid.hk >tests/invalid.out 2>tests/invalid.err; then echo 'string subtraction unexpectedly succeeded' >&2; exit 1; fi
+grep -q 'invalid operands' tests/invalid.err
+awk 'BEGIN { printf "show "; for (i = 0; i < 400; i++) printf "9"; print "" }' >tests/numeric-literal-overflow.generated.hk
+if "$HAKLANG_BIN" tests/numeric-literal-overflow.generated.hk >tests/invalid.out 2>tests/invalid.err; then echo 'out-of-range numeric literal unexpectedly succeeded' >&2; exit 1; fi
+grep -q 'numeric literal is outside the supported range' tests/invalid.err
+rm -f tests/invalid.out tests/invalid.err tests/numeric-literal-overflow.generated.hk
 check tests/loops.hk '0
 1
 2
@@ -118,6 +130,7 @@ check tests/operators.hk '1
 2
 true
 ab3
+true
 false
 false
 true

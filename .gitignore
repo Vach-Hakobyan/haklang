@@ -7,4 +7,7 @@ tests/runtime_environment
 *.out
 
 haklang-sanitize
+haklang-alloc-test
+haklang-alloc-sanitize
 tests/*-sanitize
+tests/alloc_failures
