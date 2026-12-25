@@ -49,6 +49,18 @@ show values.pop()
 show values[3][0]
 ```
 
+### Objects (literal and one-level property reads)
+
+Object literals accept identifier or quoted-string keys and values of existing Runtime types. Empty objects are supported. Property reads use `object.key`; a missing key or a read on a non-object/non-array value is a runtime error. This milestone does not support object property assignment or chained nested property reads.
+
+```hk
+make user = { name: "Vach", age: 22, active: true, scores: [8, 9] }
+make empty = {}
+show user.name
+show user.age
+show user.scores[1]
+```
+
 ### Conditions
 
 ```hk
@@ -81,4 +93,4 @@ while (j < 3) {
 
 ## Not implemented
 
-Although the lexer recognizes some related keywords, executable support is not implemented for input (`ask`), objects, object property access, or a REPL. These must not be assumed to work.
+Although the lexer recognizes some related keywords, executable support is not implemented for input (`ask`), object property assignment, chained nested property access, or a REPL. These must not be assumed to work.

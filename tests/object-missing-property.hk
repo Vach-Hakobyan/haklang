@@ -1,0 +1,2 @@
+make user = { name: "Vach" }
+show user.age

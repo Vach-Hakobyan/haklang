@@ -1,0 +1,16 @@
+make empty = {}
+show "empty-ok"
+make user = {
+ name: "Vach",
+ age: 22,
+ active: true,
+ missing: null,
+ scores: [8, 9],
+ nested: {}
+}
+show user.name
+show user.age
+show user.active
+show user.missing
+show user.scores[1]
+show user.nested
