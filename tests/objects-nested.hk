@@ -1,0 +1,20 @@
+make user = {
+ address: { city: "Yerevan" },
+ profile: { active: true }
+}
+show user.address.city
+user.address.city = "Gyumri"
+user.address.zip = 3100
+show user.address.city
+show user.address.zip
+show user.profile.active
+make alias = user
+alias.address.city = "Vanadzor"
+show user.address.city
+make records = [{ name: "Ani" }, { name: "Aram" }]
+show records[0].name
+create edit(person) {
+ person.address.city = "Dilijan"
+}
+edit(user)
+show user.address.city

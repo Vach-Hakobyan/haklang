@@ -76,7 +76,15 @@ true
 null
 9
 <object>'
-for program in tests/object-invalid-property.hk tests/object-missing-property.hk tests/object-duplicate-key.hk tests/object-chained-property.hk; do
+check tests/objects-nested.hk 'Yerevan
+Gyumri
+3100
+true
+Vanadzor
+Ani
+Dilijan'
+check tests/object-chained-property.hk 'Yerevan'
+for program in tests/object-invalid-property.hk tests/object-missing-property.hk tests/object-duplicate-key.hk tests/object-cycle.hk tests/object-invalid-assignment.hk; do
   if ./haklang "$program" >tests/object.out 2>tests/object.err; then echo "$program unexpectedly succeeded" >&2; exit 1; fi
 done
 ./haklang tests/object-invalid-property.hk >/dev/null 2>tests/object.err || true
@@ -85,8 +93,11 @@ grep -q 'property access requires an object or array' tests/object.err
 grep -q "object property 'age' does not exist" tests/object.err
 ./haklang tests/object-duplicate-key.hk >/dev/null 2>tests/object.err || true
 grep -q "duplicate object key 'age'" tests/object.err
+./haklang tests/object-cycle.hk >/dev/null 2>tests/object.err || true
+grep -q 'cyclic value' tests/object.err
+./haklang tests/object-invalid-assignment.hk >/dev/null 2>tests/object.err || true
+grep -q 'property assignment requires an object' tests/object.err
 ./haklang tests/object-chained-property.hk >/dev/null 2>tests/object.err || true
-grep -q 'chained property access is not supported yet' tests/object.err
 rm -f tests/object.out tests/object.err
 for program in tests/array-negative.hk tests/array-range.hk tests/array-fractional.hk tests/array-pop-empty.hk tests/array-invalid-method.hk tests/array-push-arity.hk; do
   if ./haklang "$program" >tests/array.out 2>tests/array.err; then echo "$program unexpectedly succeeded" >&2; exit 1; fi
